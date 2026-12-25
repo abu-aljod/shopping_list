@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/styles/styles.css">
+  <title>Update <%= item.name %></title>
+</head>
+<body>
+  <h1>Update Item</h1>
+
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/items">Items</a>
+    <a href="/shoppingList">Shopping List</a>
+    <a href="/add">Add Items</a>
+  </nav>
+
+  <main class="form-container">
+    <form id="update-form" class="add-form" data-original-name="<%= item.name %>">
+      <div class="form-group">
+        <label for="name">Item New Name</label>
+        <input type="text" id="name" name="name" value="<%= item.name %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="price">New Price ($)</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" value="<%= item.price %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" name="qty" min="1" value="<%= item.qty || 1 %>">
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3"><%= item.description || '' %></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit">Save Changes</button>
+    </form>
+  </main>
+
+  <footer>Copyrights &copy; Quick Shopping</footer>
+
+  <script>
+    const form = document.querySelector('#update-form');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Use the original name in the URL so Express can find the existing item
+      const originalName = form.dataset.originalName;
+
+      const updatedData = {
+        name: document.querySelector('#name').value.trim(),
+        price: Number(document.querySelector('#price').value),
+        qty: Number(document.querySelector('#qty').value),
+        description: document.querySelector('#description').value.trim()
+      };
+
+      const response = await fetch(`/items/${encodeURIComponent(originalName)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedData)
+      });
+
+      if (response.ok) {
+        window.location.href = '/shoppingList';
+      } else {
+        const errData = await response.json();
+        alert(errData.error || 'Could not update item');
+      }
+    });
+  </script>
+</body>
+</html>

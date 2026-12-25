@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/styles/styles.css">
+  <title>Add Item</title>
+</head>
+<body>
+  <h1>Add a Shopping Item</h1>
+
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/items">Items</a>
+    <a href="/shoppingList">Shopping List</a>
+    <a href="/add" class="active">Add Items</a>
+  </nav>
+
+  <main class="form-container">
+    <form id="add-form" class="add-form">
+      <div class="form-group">
+        <label for="name">Item Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g., Organic Bananas" required>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price ($)</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" placeholder="e.g., 1.49" required>
+      </div>
+
+      <div class="form-group">
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" name="qty" min="1" value="1" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" placeholder="Optional details about this item"></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit">Add to List</button>
+    </form>
+  </main>
+
+  <footer>Copyrights &copy; Quick Shopping</footer>
+
+  <script>
+    const form = document.querySelector('#add-form');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Collect the input values into a plain JavaScript object
+        const itemData = {
+        name: document.querySelector('#name').value,
+        price: Number(document.querySelector('#price').value),
+        qty: Number(document.querySelector('#qty').value),
+        description: document.querySelector('#description').value
+        };
+
+        // Send the object as JSON to POST /items route
+        const response = await fetch('/items', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(itemData)
+        });
+
+        // If the server added the item successfully, go to the shopping list page
+        if (response.ok) {
+        window.location.href = '/shoppingList';
+        } else {
+        const errData = await response.json();
+        alert(errData.error || 'Could not add item');
+        }
+    });
+    </script>
+
+</body>
+</html>
